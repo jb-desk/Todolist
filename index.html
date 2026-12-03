@@ -297,12 +297,13 @@
         ];
 
         function escapeHtml(str) {
+            const amp = String.fromCharCode(38);
             return String(str)
-                .replace(/&/g, '&')
-                .replace(/</g, '<')
-                .replace(/>/g, '>')
-                .replace(/"/g, '"')
-                .replace(/'/g, ''');
+                .replace(/&/g, amp + 'amp;')
+                .replace(/</g, amp + 'lt;')
+                .replace(/>/g, amp + 'gt;')
+                .replace(/"/g, amp + 'quot;')
+                .replace(/'/g, amp + '#39;');
         }
 
         function formatDateLocal(date) {
@@ -397,9 +398,9 @@
 
         function evaluateTaskState(task, todayDate, todayStr, currentTimeStr) {
             let isCompleted = false;
-            let isWaiting = false;       // 주간 시작일 전 / 단발성 미래 날짜
-            let isDateOverdue = false;   // 월간/단발성 마감일 경과
-            let isTimeOverdue = false;   // 오늘 알림 시간 경과
+            let isWaiting = false;
+            let isDateOverdue = false;
+            let isTimeOverdue = false;
             let isDeadlineToday = false;
             let shouldAlarmToday = false;
             let dueDateStr = '';
@@ -439,7 +440,6 @@
                     const prevEnd = addDays(nextEnd, -7);
                     const prevEndStr = formatDateLocal(prevEnd);
 
-                    // 다음 주기 시작 전 미리 완료 체크한 경우 반영
                     isCompleted = Boolean(task.lastCompletedDate && task.lastCompletedDate > prevEndStr);
                     isWaiting = !isCompleted;
                     dueDateStr = `다음 기간: ${formatDateLocal(nextStart)} ~ ${formatDateLocal(nextEnd)}`;
@@ -607,7 +607,6 @@
             const todayStr = formatDateLocal(todayDate);
             const currentTimeStr = String(todayDate.getHours()).padStart(2, '0') + ':' + String(todayDate.getMinutes()).padStart(2, '0');
 
-            // 날짜 헤더 갱신
             document.getElementById('today-date-label').textContent =
                 `${todayDate.getMonth() + 1}월 ${todayDate.getDate()}일 (${DAY_NAMES[todayDate.getDay()]})`;
 
@@ -674,7 +673,6 @@
                 const card = document.createElement('div');
                 card.className = `p-3 rounded-xl border transition flex items-center justify-between gap-2 shadow-sm ${cardStyle}`;
                 
-                // 왼쪽 영역 전체를 label로 감싸 클릭 영역 확대
                 card.innerHTML = `
                     <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer select-none">
                         <input type="checkbox" data-id="${escapeHtml(task.id)}" ${state.isCompleted ? 'checked' : ''} 
@@ -703,7 +701,6 @@
                 container.innerHTML = `<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-xs text-slate-400">표시할 할 일이 없습니다. 아래에서 추가해 보세요.</div>`;
             }
 
-            // 상단 진행률 및 브라우저 탭 제목 업데이트
             const remaining = Math.max(0, activeTotal - activeCompleted);
             const percent = activeTotal > 0 ? Math.round((activeCompleted / activeTotal) * 100) : 100;
 
@@ -724,7 +721,6 @@
 
             document.title = remaining > 0 ? `(${remaining}) 마케팅 투두 리스트` : '✓ 마케팅 투두 리스트';
 
-            // 관리 탭 렌더링
             const cleanupBtn = document.getElementById('cleanup-once-btn');
             if (completedOnceCount > 0) {
                 cleanupBtn.classList.remove('hidden');
@@ -791,7 +787,6 @@
                 const state = evaluateTaskState(task, now, todayStr, currentTimeStr);
                 if (!state.shouldAlarmToday || !task.alarmTime) return;
 
-                // '<=' 비교로 백그라운드 지연이나 절전 복귀 후에도 누락 없이 감지
                 if (task.alarmTime <= currentTimeStr) {
                     const alertKey = `${task.id}_${todayStr}_${task.alarmTime}`;
                     if (alertedKeys.has(alertKey)) return;
@@ -1041,9 +1036,9 @@
         });
 
         // ==========================================
-        // 목록 클릭 이벤트 (체크 / 순서 / 삭제 / 수정)
+        // 목록 이벤트 (체크 / 순서 / 삭제 / 수정)
         // ==========================================
-        document.addEventListener('click', (e) => {
+        document.addEventListener('change', (e) => {
             if (e.target.classList.contains('todo-checkbox')) {
                 const id = e.target.getAttribute('data-id');
                 const todayStr = getTodayStr();
@@ -1052,9 +1047,10 @@
                     task.lastCompletedDate = e.target.checked ? todayStr : null;
                     render();
                 }
-                return;
             }
+        });
 
+        document.addEventListener('click', (e) => {
             const moveUpBtn = e.target.closest('[data-move-up]');
             if (moveUpBtn && !moveUpBtn.disabled) {
                 const id = moveUpBtn.getAttribute('data-move-up');
