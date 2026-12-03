@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마케팅 투두 리스트</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        primaryHover: '#4338ca',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { font-family: 'Pretendard', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-10">
+
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-xl mx-auto px-4 pt-3">
+        
+        <!-- 상단 탭 네비게이션 및 OTP 아이콘 버튼 -->
+        <div class="flex border-b border-slate-200 mb-3 bg-white rounded-t-lg shadow-sm items-center">
+            <button id="tab-todo" class="flex-1 py-2 font-semibold text-center border-b-2 border-indigo-600 text-indigo-600 transition text-xs">
+                <i class="fa-solid fa-clipboard-list mr-1"></i> 투두 리스트
+            </button>
+            <button id="tab-manage" class="flex-1 py-2 font-semibold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition text-xs">
+                <i class="fa-solid fa-gear mr-1"></i> 항목 관리 및 추가
+            </button>
+            <!-- 구글 OTP 바로 열기 아이콘 버튼 -->
+            <button id="open-otp-btn" title="구글 OTP 앱 열기" class="px-3.5 py-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-50 transition text-xs border-b-2 border-transparent flex items-center justify-center">
+                <i class="fa-solid fa-shield-halved text-sm"></i>
+            </button>
+        </div>
+
+        <!-- [탭 1] 투두 리스트 뷰 -->
+        <div id="view-todo" class="space-y-3">
+            <!-- 투두 목록 -->
+            <div id="todo-list-container" class="space-y-2">
+                <!-- 자바스크립트로 동적 렌더링 -->
+            </div>
+        </div>
+
+        <!-- [탭 2] 항목 관리 및 추가 뷰 -->
+        <div id="view-manage" class="hidden space-y-3">
+            <!-- 1. 기존 업무 목록 관리 -->
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xs font-bold text-slate-900 mb-2.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-indigo-600"></i> 등록된 업무 목록 관리
+                </h2>
+                <div id="manage-list-container" class="divide-y divide-slate-100">
+                    <!-- 동적 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 2. 새 업무 추가 카드 -->
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xs font-bold text-slate-900 mb-2.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus-circle text-indigo-600"></i> 새 업무 추가하기
+                </h2>
+                <form id="add-task-form" class="space-y-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">업무 이름</label>
+                        <input type="text" id="new-task-name" placeholder="예: 신규 마케팅 분석" required
+                            class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">주기 설정</label>
+                            <select id="new-task-type" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="daily">일간 (매일 반복)</option>
+                                <option value="weekly">주간 (매주 반복)</option>
+                                <option value="monthly">월간 (매월 반복)</option>
+                            </select>
+                        </div>
+                        <!-- 주간 반복 옵션 -->
+                        <div id="weekly-config-box" class="hidden">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">주간 기간 설정 (시작일 ~ 마감일)</label>
+                            <div class="flex items-center gap-1.5">
+                                <select id="new-start-day" class="flex-1 px-2 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
+                                    <option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option><option value="4">목요일</option><option value="5">금요일</option><option value="6">토요일</option><option value="0">일요일</option>
+                                </select>
+                                <span class="text-xs text-slate-500">부터</span>
+                                <select id="new-end-day" class="flex-1 px-2 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
+                                    <option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option><option value="4">목요일</option><option value="5" selected>금요일</option><option value="6">토요일</option><option value="0">일요일</option>
+                                </select>
+                                <span class="text-xs text-slate-500">까지</span>
+                            </div>
+                        </div>
+                        <!-- 월간 반복 옵션 -->
+                        <div id="monthly-config-box" class="hidden">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">매월 마감 일자 설정</label>
+                            <div class="flex items-center gap-1.5">
+                                <select id="new-month-day" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
+                                    <!-- 자바스크립트로 1일~31일 동적 생성 -->
+                                </select>
+                                <span class="text-xs text-slate-500 whitespace-nowrap">일 마감</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">개별 알림 시간 (선택)</label>
+                            <input type="time" id="new-task-alarm" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 rounded-lg text-xs transition shadow-sm">
+                        업무 추가하기
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 업무 설정 수정 모달 -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-sm w-full p-4 shadow-xl space-y-3">
+            <h3 class="text-xs font-bold text-slate-900"><span id="edit-modal-title"></span> - 업무 설정 수정</h3>
+            <input type="hidden" id="edit-modal-id">
+            
+            <!-- [추가됨] 업무 이름 수정 입력 필드 -->
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">업무 이름</label>
+                <input type="text" id="edit-task-name" placeholder="업무 이름 입력" required
+                    class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <div id="edit-weekly-box" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">시작 요일 ~ 마감 요일</label>
+                <div class="flex items-center gap-1.5">
+                    <select id="edit-start-day" class="flex-1 px-2 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
+                        <option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option><option value="4">목요일</option><option value="5">금요일</option><option value="6">토요일</option><option value="0">일요일</option>
+                    </select>
+                    <span class="text-xs text-slate-500">부터</span>
+                    <select id="edit-end-day" class="flex-1 px-2 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
+                        <option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option><option value="4">목요일</option><option value="5">금요일</option><option value="6">토요일</option><option value="0">일요일</option>
+                    </select>
+                    <span class="text-xs text-slate-500">까지</span>
+                </div>
+            </div>
+
+            <div id="edit-monthly-box" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">매월 마감 일자 설정</label>
+                <div class="flex items-center gap-1.5">
+                    <select id="edit-month-day" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
+                        <!-- 자바스크립트로 1일~31일 동적 생성 -->
+                    </select>
+                    <span class="text-xs text-slate-500 whitespace-nowrap">일 마감</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">알림 시간 설정</label>
+                <input type="time" id="edit-alarm-time" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <div class="flex gap-2 justify-end pt-1">
+                <button type="button" id="close-edit-modal" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">취소</button>
+                <button type="button" id="save-edit-modal" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 붉은색 강제 경고 팝업 모달 -->
+    <div id="alert-popup-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl text-center space-y-3 border-2 border-red-500 animate-bounce">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-sm font-bold text-red-600">할 일 알림</h3>
+            <p id="alert-popup-text" class="text-xs font-semibold text-slate-700"></p>
+            <button type="button" id="close-alert-popup" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 rounded-xl text-xs transition shadow-md">
+                확인 (완료하러 가기)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const defaultTasks = [
+            { id: '1', name: '해피콜', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '2', name: '지식인', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '3', name: '블로그', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '4', name: '상위노출', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '5', name: '설치형전환', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '6', name: '카페', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '7', name: '해지', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '8', name: '주간 마케팅 보고', type: 'weekly', startDay: 1, endDay: 5, monthDay: null, alarmTime: '', lastCompletedDate: null },
+            { id: '9', name: '월간 성과 분석 및 보고', type: 'monthly', startDay: null, endDay: null, monthDay: 1, alarmTime: '', lastCompletedDate: null }
+        ];
+
+        let tasks = JSON.parse(localStorage.getItem('marketing_tasks')) || defaultTasks;
+
+        tasks.forEach(t => { 
+            if (t.alarmTime === undefined) t.alarmTime = ''; 
+            if (t.monthDay === undefined) t.monthDay = null;
+        });
+
+        function populateMonthDaySelects() {
+            const newSelect = document.getElementById('new-month-day');
+            const editSelect = document.getElementById('edit-month-day');
+            newSelect.innerHTML = '';
+            editSelect.innerHTML = '';
+            for (let i = 1; i <= 31; i++) {
+                const opt1 = document.createElement('option');
+                opt1.value = i;
+                opt1.textContent = `${i}일`;
+                newSelect.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = i;
+                opt2.textContent = `${i}일`;
+                editSelect.appendChild(opt2);
+            }
+            newSelect.value = 1;
+        }
+        populateMonthDaySelects();
+
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function calculateWeeklyDeadline(targetDate, startDay, endDay) {
+            let d = new Date(targetDate);
+            let currentDayOfWeek = d.getDay();
+            let diff = endDay - currentDayOfWeek;
+            if (diff < 0) diff += 7;
+            let deadline = new Date(d);
+            deadline.setDate(d.getDate() + diff);
+            return deadline;
+        }
+
+        function calculateMonthlyDeadline(targetDate, targetDay) {
+            const year = targetDate.getFullYear();
+            const month = targetDate.getMonth();
+            const lastDayOfCurrentMonth = new Date(year, month + 1, 0).getDate();
+            const actualDay = Math.min(targetDay, lastDayOfCurrentMonth);
+            return new Date(year, month, actualDay);
+        }
+
+        function render() {
+            const todayStr = getTodayStr();
+            const todayDate = new Date();
+
+            const container = document.getElementById('todo-list-container');
+            const manageContainer = document.getElementById('manage-list-container');
+            
+            container.innerHTML = '';
+            manageContainer.innerHTML = '';
+
+            const currentRealHourMin = String(todayDate.getHours()).padStart(2, '0') + ':' + String(todayDate.getMinutes()).padStart(2, '0');
+
+            tasks.forEach(task => {
+                let isCompletedToday = false;
+                let dueDateStr = '';
+                let badgeHtml = '';
+
+                if (task.type === 'daily') {
+                    badgeHtml = `<span class="bg-blue-50 text-blue-600 text-[10px] px-1.5 py-0.5 rounded font-medium">일간</span>`;
+                    if (task.lastCompletedDate === todayStr) {
+                        isCompletedToday = true;
+                    }
+                } else if (task.type === 'weekly') {
+                    const startD = task.startDay ?? 1;
+                    const endD = task.endDay ?? 5;
+                    badgeHtml = `<span class="bg-purple-50 text-purple-600 text-[10px] px-1.5 py-0.5 rounded font-medium">주간 (${['일','월','화','수','목','금','토'][startD]}~${['일','월','화','수','목','금','토'][endD]})</span>`;
+                    
+                    let deadline = calculateWeeklyDeadline(todayDate, startD, endD);
+                    dueDateStr = `마감: ${deadline.toISOString().split('T')[0]}`;
+
+                    if (task.lastCompletedDate) {
+                        let lastComp = new Date(task.lastCompletedDate + 'T00:00:00');
+                        let currentDeadline = calculateWeeklyDeadline(todayDate, startD, endD);
+                        let prevDeadline = new Date(currentDeadline);
+                        prevDeadline.setDate(prevDeadline.getDate() - 7);
+
+                        if (lastComp > prevDeadline && lastComp <= currentDeadline) {
+                            isCompletedToday = true;
+                        }
+                    }
+                } else if (task.type === 'monthly') {
+                    const mDay = task.monthDay ?? 1;
+                    badgeHtml = `<span class="bg-amber-50 text-amber-700 text-[10px] px-1.5 py-0.5 rounded font-medium">월간 (매월 ${mDay}일)</span>`;
+                    
+                    let deadline = calculateMonthlyDeadline(todayDate, mDay);
+                    dueDateStr = `마감: ${deadline.toISOString().split('T')[0]}`;
+
+                    if (task.lastCompletedDate) {
+                        const currentYearMonth = todayStr.substring(0, 7);
+                        const lastCompletedYearMonth = task.lastCompletedDate.substring(0, 7);
+                        
+                        if (currentYearMonth === lastCompletedYearMonth) {
+                            isCompletedToday = true;
+                        }
+                    }
+                }
+
+                let isOverdue = false;
+                if (!isCompletedToday && task.alarmTime) {
+                    if (task.alarmTime < currentRealHourMin) {
+                        isOverdue = true;
+                    }
+                }
+
+                let alarmBadge = task.alarmTime ? `<span class="text-[10px] ${isOverdue ? 'text-red-600 font-bold' : 'text-indigo-600'} ml-1"><i class="fa-regular fa-bell"></i> ${task.alarmTime}</span>` : '';
+
+                const card = document.createElement('div');
+                let cardStyle = 'border-slate-200 bg-white';
+                if (isCompletedToday) {
+                    cardStyle = 'border-emerald-200 bg-emerald-50/30';
+                } else if (isOverdue) {
+                    cardStyle = 'border-red-300 bg-red-50/65 shadow-sm animate-pulse';
+                }
+
+                card.className = `p-3 rounded-xl border transition flex items-center justify-between shadow-sm ${cardStyle}`;
+                
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" data-id="${task.id}" ${isCompletedToday ? 'checked' : ''} 
+                            class="todo-checkbox w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-semibold ${isOverdue ? 'text-red-900 font-bold' : 'text-slate-800'} ${isCompletedToday ? 'line-through text-slate-400' : ''}">${task.name}</span>
+                                ${badgeHtml}
+                                ${alarmBadge}
+                            </div>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                ${dueDateStr ? `<span class="text-[10px] text-slate-500">${dueDateStr}</span>` : ''}
+                                ${isOverdue ? `<span class="text-[10px] text-red-600 font-bold bg-red-100 px-1.5 py-0.2 rounded"><i class="fa-solid fa-clock-rotate-left mr-0.5"></i> 알림 시간 경과 (미완료)</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${isCompletedToday ? 'bg-emerald-100 text-emerald-700' : (isOverdue ? 'bg-red-200 text-red-800' : 'bg-amber-50 text-amber-600')}">
+                        ${isCompletedToday ? '완료' : (isOverdue ? '시간 경과' : '미완료')}
+                    </span>
+                `;
+                container.appendChild(card);
+            });
+
+            tasks.forEach((task, index) => {
+                const manageRow = document.createElement('div');
+                manageRow.className = `py-2 flex items-center justify-between text-xs`;
+                
+                let typeText = '일간';
+                if (task.type === 'weekly') typeText = '주간';
+                else if (task.type === 'monthly') typeText = `월간(${task.monthDay || 1}일)`;
+
+                manageRow.innerHTML = `
+                    <div class="truncate pr-2">
+                        <span class="font-medium text-slate-800">${task.name}</span>
+                        <span class="ml-1.5 text-[10px] text-slate-500">${typeText} ${task.alarmTime ? `(알림: ${task.alarmTime})` : ''}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button data-move-up="${task.id}" ${index === 0 ? 'disabled class="px-1.5 py-0.5 bg-slate-100 text-slate-300 rounded text-[10px] cursor-not-allowed"' : 'class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] transition"'}><i class="fa-solid fa-arrow-up"></i></button>
+                        <button data-move-down="${task.id}" ${index === tasks.length - 1 ? 'disabled class="px-1.5 py-0.5 bg-slate-100 text-slate-300 rounded text-[10px] cursor-not-allowed"' : 'class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] transition"'}><i class="fa-solid fa-arrow-down"></i></button>
+                        <button data-edit-id="${task.id}" class="edit-task-btn px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded text-[10px] transition ml-1">설정</button>
+                        <button data-del-id="${task.id}" class="delete-task-btn px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded text-[10px] transition">삭제</button>
+                    </div>
+                `;
+                manageContainer.appendChild(manageRow);
+            });
+
+            localStorage.setItem('marketing_tasks', JSON.stringify(tasks));
+        }
+
+        document.getElementById('open-otp-btn').addEventListener('click', () => {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            if (isIOS) {
+                window.location.href = 'googleauthenticator://';
+            } else {
+                window.location.href = 'intent://#Intent;package=com.google.android.apps.authenticator2;end;';
+            }
+        });
+
+        let lastAlertedMinute = '';
+        setInterval(() => {
+            const now = new Date();
+            const currentHour = String(now.getHours()).padStart(2, '0');
+            const currentMin = String(now.getMinutes()).padStart(2, '0');
+            const currentTimeStr = `${currentHour}:${currentMin}`;
+            const todayStr = getTodayStr();
+
+            if (lastAlertedMinute === currentTimeStr) return;
+
+            tasks.forEach(task => {
+                if (task.alarmTime && task.alarmTime === currentTimeStr) {
+                    let isCompleted = (task.lastCompletedDate === todayStr);
+                    if (!isCompleted) {
+                        lastAlertedMinute = currentTimeStr;
+                        document.getElementById('alert-popup-text').innerHTML = `<strong>[${task.name}]</strong><br>아직 완료하지 않은 업무입니다!`;
+                        const alertModal = document.getElementById('alert-popup-modal');
+                        alertModal.classList.remove('hidden');
+                        alertModal.classList.add('flex');
+                    }
+                }
+            });
+        }, 10000);
+
+        document.getElementById('close-alert-popup').addEventListener('click', () => {
+            const alertModal = document.getElementById('alert-popup-modal');
+            alertModal.classList.add('hidden');
+            alertModal.classList.remove('flex');
+        });
+
+        document.getElementById('tab-todo').addEventListener('click', () => {
+            document.getElementById('tab-todo').className = "flex-1 py-2 font-semibold text-center border-b-2 border-indigo-600 text-indigo-600 transition text-xs";
+            document.getElementById('tab-manage').className = "flex-1 py-2 font-semibold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition text-xs";
+            document.getElementById('view-todo').classList.remove('hidden');
+            document.getElementById('view-manage').classList.add('hidden');
+        });
+
+        document.getElementById('tab-manage').addEventListener('click', () => {
+            document.getElementById('tab-manage').className = "flex-1 py-2 font-semibold text-center border-b-2 border-indigo-600 text-indigo-600 transition text-xs";
+            document.getElementById('tab-todo').className = "flex-1 py-2 font-semibold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition text-xs";
+            document.getElementById('view-manage').classList.remove('hidden');
+            document.getElementById('view-todo').classList.add('hidden');
+        });
+
+        document.getElementById('new-task-type').addEventListener('change', (e) => {
+            const weeklyBox = document.getElementById('weekly-config-box');
+            const monthlyBox = document.getElementById('monthly-config-box');
+            weeklyBox.classList.add('hidden');
+            monthlyBox.classList.add('hidden');
+
+            if (e.target.value === 'weekly') {
+                weeklyBox.classList.remove('hidden');
+            } else if (e.target.value === 'monthly') {
+                monthlyBox.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('add-task-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-task-name');
+            const typeInput = document.getElementById('new-task-type');
+            const startDayInput = document.getElementById('new-start-day');
+            const endDayInput = document.getElementById('new-end-day');
+            const monthDayInput = document.getElementById('new-month-day');
+            const alarmInput = document.getElementById('new-task-alarm');
+
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const newTask = {
+                id: Date.now().toString(),
+                name: name,
+                type: typeInput.value,
+                startDay: typeInput.value === 'weekly' ? parseInt(startDayInput.value) : null,
+                endDay: typeInput.value === 'weekly' ? parseInt(endDayInput.value) : null,
+                monthDay: typeInput.value === 'monthly' ? parseInt(monthDayInput.value) : null,
+                alarmTime: alarmInput.value,
+                lastCompletedDate: null
+            };
+
+            tasks.push(newTask);
+            nameInput.value = '';
+            alarmInput.value = '';
+            typeInput.value = 'daily';
+            document.getElementById('weekly-config-box').classList.add('hidden');
+            document.getElementById('monthly-config-box').classList.add('hidden');
+            
+            document.getElementById('tab-todo').click();
+            render();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('todo-checkbox')) {
+                const id = e.target.getAttribute('data-id');
+                const todayStr = getTodayStr();
+                const task = tasks.find(t => t.id === id);
+                if (task) {
+                    if (e.target.checked) {
+                        task.lastCompletedDate = todayStr;
+                    } else {
+                        task.lastCompletedDate = null;
+                    }
+                    render();
+                }
+            }
+
+            const moveUpBtn = e.target.closest('[data-move-up]');
+            if (moveUpBtn) {
+                const id = moveUpBtn.getAttribute('data-move-up');
+                const index = tasks.findIndex(t => t.id === id);
+                if (index > 0) {
+                    const temp = tasks[index];
+                    tasks[index] = tasks[index - 1];
+                    tasks[index - 1] = temp;
+                    render();
+                }
+            }
+
+            const moveDownBtn = e.target.closest('[data-move-down]');
+            if (moveDownBtn) {
+                const id = moveDownBtn.getAttribute('data-move-down');
+                const index = tasks.findIndex(t => t.id === id);
+                if (index < tasks.length - 1 && index !== -1) {
+                    const temp = tasks[index];
+                    tasks[index] = tasks[index + 1];
+                    tasks[index + 1] = temp;
+                    render();
+                }
+            }
+
+            if (e.target.classList.contains('delete-task-btn') || e.target.closest('.delete-task-btn')) {
+                const btn = e.target.classList.contains('delete-task-btn') ? e.target : e.target.closest('.delete-task-btn');
+                const id = btn.getAttribute('data-del-id');
+                if (confirm('정말 이 업무를 삭제하시겠습니까?')) {
+                    tasks = tasks.filter(t => t.id !== id);
+                    render();
+                }
+            }
+
+            if (e.target.classList.contains('edit-task-btn') || e.target.closest('.edit-task-btn')) {
+                const btn = e.target.classList.contains('edit-task-btn') ? e.target : e.target.closest('.edit-task-btn');
+                const id = btn.getAttribute('data-edit-id');
+                const task = tasks.find(t => t.id === id);
+                if (task) {
+                    document.getElementById('edit-modal-id').value = task.id;
+                    document.getElementById('edit-modal-title').innerText = task.name;
+                    document.getElementById('edit-task-name').value = task.name;
+                    document.getElementById('edit-alarm-time').value = task.alarmTime || '';
+
+                    const weeklyBox = document.getElementById('edit-weekly-box');
+                    const monthlyBox = document.getElementById('edit-monthly-box');
+                    weeklyBox.classList.add('hidden');
+                    monthlyBox.classList.add('hidden');
+
+                    if (task.type === 'weekly') {
+                        weeklyBox.classList.remove('hidden');
+                        document.getElementById('edit-start-day').value = task.startDay ?? 1;
+                        document.getElementById('edit-end-day').value = task.endDay ?? 5;
+                    } else if (task.type === 'monthly') {
+                        monthlyBox.classList.remove('hidden');
+                        document.getElementById('edit-month-day').value = task.monthDay ?? 1;
+                    }
+
+                    document.getElementById('edit-modal').classList.remove('hidden');
+                    document.getElementById('edit-modal').classList.add('flex');
+                }
+            }
+        });
+
+        document.getElementById('close-edit-modal').addEventListener('click', () => {
+            document.getElementById('edit-modal').classList.add('hidden');
+            document.getElementById('edit-modal').classList.remove('flex');
+        });
+
+        document.getElementById('save-edit-modal').addEventListener('click', () => {
+            const id = document.getElementById('edit-modal-id').value;
+            const newName = document.getElementById('edit-task-name').value.trim();
+            const task = tasks.find(t => t.id === id);
+            
+            if (task && newName) {
+                task.name = newName;
+                task.alarmTime = document.getElementById('edit-alarm-time').value;
+                
+                if (task.type === 'weekly') {
+                    task.startDay = parseInt(document.getElementById('edit-start-day').value);
+                    task.endDay = parseInt(document.getElementById('edit-end-day').value);
+                } else if (task.type === 'monthly') {
+                    task.monthDay = parseInt(document.getElementById('edit-month-day').value);
+                }
+                render();
+            }
+            document.getElementById('edit-modal').classList.add('hidden');
+            document.getElementById('edit-modal').classList.remove('flex');
+        });
+
+        render();
+    </script>
+</body>
+</html>
