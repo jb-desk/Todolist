@@ -44,19 +44,52 @@
 
         <!-- [탭 1] 투두 리스트 뷰 -->
         <div id="view-todo" class="space-y-3">
+            <!-- 상단 진행률 요약 카드 -->
+            <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <span id="today-date-label" class="text-xs font-bold text-slate-800"></span>
+                        <span id="waiting-count-badge" class="hidden text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded"></span>
+                    </div>
+                    <div class="text-xs font-semibold">
+                        <span id="progress-text" class="text-indigo-600">0 / 0 완료</span>
+                        <span id="progress-percent" class="text-[11px] text-slate-400 ml-1">(0%)</span>
+                    </div>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
             <!-- 투두 목록 -->
             <div id="todo-list-container" class="space-y-2">
                 <!-- 자바스크립트로 동적 렌더링 -->
             </div>
+
+            <!-- 단발성(오늘만 할 일) 빠른 추가 바 -->
+            <form id="quick-once-form" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-1.5">
+                <input type="text" id="quick-once-name" placeholder="오늘만 할 일 빠르게 추가..." required
+                    class="flex-1 min-w-0 px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <input type="time" id="quick-once-alarm" title="알림 시간 (선택)"
+                    class="w-24 px-1.5 py-1.5 border border-slate-200 rounded-lg text-[11px] text-slate-600 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs transition shrink-0">
+                    <i class="fa-solid fa-plus"></i> 추가
+                </button>
+            </form>
         </div>
 
         <!-- [탭 2] 항목 관리 및 추가 뷰 -->
         <div id="view-manage" class="hidden space-y-3">
             <!-- 1. 기존 업무 목록 관리 -->
             <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
-                <h2 class="text-xs font-bold text-slate-900 mb-2.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-sliders text-indigo-600"></i> 등록된 업무 목록 관리
-                </h2>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-indigo-600"></i> 등록된 업무 목록 관리
+                    </h2>
+                    <button type="button" id="cleanup-once-btn" class="hidden px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] font-medium transition">
+                        완료된 단발성 정리
+                    </button>
+                </div>
                 <div id="manage-list-container" class="divide-y divide-slate-100">
                     <!-- 동적 렌더링 -->
                 </div>
@@ -80,6 +113,7 @@
                                 <option value="daily">일간 (매일 반복)</option>
                                 <option value="weekly">주간 (매주 반복)</option>
                                 <option value="monthly">월간 (매월 반복)</option>
+                                <option value="once">단발성 (오늘만/1회 할 일)</option>
                             </select>
                         </div>
                         <!-- 주간 반복 옵션 -->
@@ -106,6 +140,19 @@
                                 <span class="text-xs text-slate-500 whitespace-nowrap">일 마감</span>
                             </div>
                         </div>
+                        <!-- 단발성 날짜 옵션 -->
+                        <div id="once-config-box" class="hidden">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">할 일 날짜 (마감일)</label>
+                            <input type="date" id="new-once-date" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <!-- 주간/월간 알림 기준 옵션 -->
+                        <div id="new-alarm-scope-box" class="hidden">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">알림 발송 기준</label>
+                            <select id="new-alarm-scope" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="deadline">마감일 당일만 알림 (지연 시 포함)</option>
+                                <option value="period">기간 중 매일 알림 (미완료 시)</option>
+                            </select>
+                        </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">개별 알림 시간 (선택)</label>
                             <input type="time" id="new-task-alarm" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
@@ -115,6 +162,30 @@
                         업무 추가하기
                     </button>
                 </form>
+            </div>
+
+            <!-- 3. 설정값 백업 및 다른 브라우저로 옮기기 -->
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
+                <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-right-arrow-left text-indigo-600"></i> 설정 복사 / 다른 브라우저에 바로 적용
+                </h2>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    현재 등록된 업무, 순서, 주기, 알림 시간, 완료 상태를 복사해 다른 브라우저에 붙여넣으면 즉시 적용됩니다.
+                </p>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="copy-settings-btn" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> 현재 설정 전체 복사
+                    </button>
+                </div>
+                <div class="pt-1 space-y-1.5">
+                    <label class="block text-[11px] font-semibold text-slate-600">다른 브라우저에서 복사한 설정값 붙여넣기</label>
+                    <textarea id="import-settings-input" rows="2" placeholder="복사한 설정 텍스트를 여기에 붙여넣으세요..."
+                        class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-[11px] font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"></textarea>
+                    <button type="button" id="apply-settings-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 rounded-lg text-xs transition shadow-sm flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-check"></i> 붙여넣은 설정 바로 적용하기
+                    </button>
+                </div>
+                <p id="sync-status-msg" class="hidden text-[11px] font-semibold text-center py-1 rounded-lg"></p>
             </div>
         </div>
 
@@ -130,6 +201,16 @@
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">업무 이름</label>
                 <input type="text" id="edit-task-name" placeholder="업무 이름 입력" required
                     class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">주기 설정</label>
+                <select id="edit-task-type" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <option value="daily">일간 (매일 반복)</option>
+                    <option value="weekly">주간 (매주 반복)</option>
+                    <option value="monthly">월간 (매월 반복)</option>
+                    <option value="once">단발성 (오늘만/1회 할 일)</option>
+                </select>
             </div>
 
             <div id="edit-weekly-box" class="hidden">
@@ -156,9 +237,25 @@
                 </div>
             </div>
 
+            <div id="edit-once-box" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">할 일 날짜 (마감일)</label>
+                <input type="date" id="edit-once-date" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <div id="edit-alarm-scope-box" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">알림 발송 기준</label>
+                <select id="edit-alarm-scope" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <option value="deadline">마감일 당일만 알림 (지연 시 포함)</option>
+                    <option value="period">기간 중 매일 알림 (미완료 시)</option>
+                </select>
+            </div>
+
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">알림 시간 설정</label>
-                <input type="time" id="edit-alarm-time" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <div class="flex items-center gap-1.5">
+                    <input type="time" id="edit-alarm-time" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <button type="button" id="clear-edit-alarm" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[11px] font-medium transition">해제</button>
+                </div>
             </div>
 
             <div class="flex gap-2 justify-end pt-1">
@@ -183,24 +280,88 @@
     </div>
 
     <script>
+        const STORAGE_KEY = 'marketing_tasks';
+        const ALERTED_STORAGE_KEY = 'marketing_tasks_alerted';
+        const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
         const defaultTasks = [
-            { id: '1', name: '해피콜', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '2', name: '지식인', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '3', name: '블로그', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '4', name: '상위노출', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '5', name: '설치형전환', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '6', name: '카페', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '7', name: '해지', type: 'daily', startDay: null, endDay: null, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '8', name: '주간 마케팅 보고', type: 'weekly', startDay: 1, endDay: 5, monthDay: null, alarmTime: '', lastCompletedDate: null },
-            { id: '9', name: '월간 성과 분석 및 보고', type: 'monthly', startDay: null, endDay: null, monthDay: 1, alarmTime: '', lastCompletedDate: null }
+            { id: '1', name: '해피콜', type: 'daily', startDay: null, endDay: null, monthDay: null, dueDate: null, alarmScope: 'period', alarmTime: '', lastCompletedDate: null },
+            { id: '2', name: '지식인', type: 'daily', startDay: null, endDay: null, monthDay: null, dueDate: null, alarmScope: 'period', alarmTime: '', lastCompletedDate: null },
+            { id: '3', name: '블로그', type: 'daily', startDay: null, endDay: null, monthDay: null, dueDate: null, alarmScope: 'period', alarmTime: '', lastCompletedDate: null },
+            { id: '4', name: '상위노출', type: 'daily', startDay: null, endDay: null, monthDay: null, dueDate: null, alarmScope: 'period', alarmTime: '', lastCompletedDate: null },
+            { id: '5', name: '설치형전환', type: 'daily', startDay: null, endDay: null, monthDay: null, dueDate: null, alarmScope: 'period', alarmTime: '', lastCompletedDate: null },
+            { id: '6', name: '카페', type: 'daily', startDay: null, endDay: null, monthDay: null, dueDate: null, alarmScope: 'period', alarmTime: '', lastCompletedDate: null },
+            { id: '7', name: '해지', type: 'daily', startDay: null, endDay: null, monthDay: null, dueDate: null, alarmScope: 'period', alarmTime: '', lastCompletedDate: null },
+            { id: '8', name: '주간 마케팅 보고', type: 'weekly', startDay: 1, endDay: 5, monthDay: null, dueDate: null, alarmScope: 'deadline', alarmTime: '', lastCompletedDate: null },
+            { id: '9', name: '월간 성과 분석 및 보고', type: 'monthly', startDay: null, endDay: null, monthDay: 1, dueDate: null, alarmScope: 'deadline', alarmTime: '', lastCompletedDate: null }
         ];
 
-        let tasks = JSON.parse(localStorage.getItem('marketing_tasks')) || defaultTasks;
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"')
+                .replace(/'/g, ''');
+        }
 
-        tasks.forEach(t => { 
-            if (t.alarmTime === undefined) t.alarmTime = ''; 
-            if (t.monthDay === undefined) t.monthDay = null;
-        });
+        function formatDateLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getTodayStr() {
+            return formatDateLocal(new Date());
+        }
+
+        function addDays(date, days) {
+            const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            d.setDate(d.getDate() + days);
+            return d;
+        }
+
+        function normalizeTask(t, fallbackIndex = 0) {
+            const validTypes = ['daily', 'weekly', 'monthly', 'once'];
+            const type = validTypes.includes(t.type) ? t.type : 'daily';
+            const startDay = type === 'weekly' ? (Number.isInteger(Number(t.startDay)) ? Math.min(6, Math.max(0, Number(t.startDay))) : 1) : null;
+            const endDay = type === 'weekly' ? (Number.isInteger(Number(t.endDay)) ? Math.min(6, Math.max(0, Number(t.endDay))) : 5) : null;
+            const monthDay = type === 'monthly' ? (Number.isInteger(Number(t.monthDay)) ? Math.min(31, Math.max(1, Number(t.monthDay))) : 1) : null;
+            const dueDate = type === 'once' ? (typeof t.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate) ? t.dueDate : getTodayStr()) : null;
+            const alarmScope = (t.alarmScope === 'deadline' || t.alarmScope === 'period')
+                ? t.alarmScope
+                : (type === 'weekly' || type === 'monthly' ? 'deadline' : 'period');
+            const alarmTime = (typeof t.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(t.alarmTime)) ? t.alarmTime : '';
+            const lastCompletedDate = (typeof t.lastCompletedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.lastCompletedDate)) ? t.lastCompletedDate : null;
+
+            return {
+                id: t.id ? String(t.id) : `${Date.now()}_${fallbackIndex}`,
+                name: String(t.name || '').trim(),
+                type,
+                startDay,
+                endDay,
+                monthDay,
+                dueDate,
+                alarmScope,
+                alarmTime,
+                lastCompletedDate
+            };
+        }
+
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return defaultTasks.map((t, i) => normalizeTask(t, i));
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return defaultTasks.map((t, i) => normalizeTask(t, i));
+                return parsed.map((t, i) => normalizeTask(t, i)).filter(t => t.name.length > 0);
+            } catch {
+                return defaultTasks.map((t, i) => normalizeTask(t, i));
+            }
+        }
+
+        let tasks = loadTasks();
 
         function populateMonthDaySelects() {
             const newSelect = document.getElementById('new-month-day');
@@ -219,30 +380,13 @@
                 editSelect.appendChild(opt2);
             }
             newSelect.value = 1;
+            document.getElementById('new-once-date').value = getTodayStr();
         }
         populateMonthDaySelects();
 
-        function formatDateLocal(date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        function getTodayStr() {
-            return formatDateLocal(new Date());
-        }
-
-        function calculateWeeklyDeadline(targetDate, startDay, endDay) {
-            let d = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
-            let currentDayOfWeek = d.getDay();
-            let diff = endDay - currentDayOfWeek;
-            if (diff < 0) diff += 7;
-            let deadline = new Date(d);
-            deadline.setDate(d.getDate() + diff);
-            return deadline;
-        }
-
+        // ==========================================
+        // 주기별 상태 계산 (일간 / 주간 / 월간 / 단발성)
+        // ==========================================
         function calculateMonthlyDeadline(targetDate, targetDay) {
             const year = targetDate.getFullYear();
             const month = targetDate.getMonth();
@@ -251,24 +395,143 @@
             return new Date(year, month, actualDay);
         }
 
-        // 일간/주간/월간 완료 여부 공통 체크 함수
-        function isTaskCompleted(task, todayDate, todayStr) {
-            if (!task.lastCompletedDate) return false;
+        function evaluateTaskState(task, todayDate, todayStr, currentTimeStr) {
+            let isCompleted = false;
+            let isWaiting = false;       // 주간 시작일 전 / 단발성 미래 날짜
+            let isDateOverdue = false;   // 월간/단발성 마감일 경과
+            let isTimeOverdue = false;   // 오늘 알림 시간 경과
+            let isDeadlineToday = false;
+            let shouldAlarmToday = false;
+            let dueDateStr = '';
+            let badgeHtml = '';
 
             if (task.type === 'daily') {
-                return task.lastCompletedDate === todayStr;
+                isCompleted = task.lastCompletedDate === todayStr;
+                badgeHtml = `<span class="bg-blue-50 text-blue-600 text-[10px] px-1.5 py-0.5 rounded font-medium">일간</span>`;
+                shouldAlarmToday = !isCompleted && Boolean(task.alarmTime);
             } else if (task.type === 'weekly') {
                 const startD = task.startDay ?? 1;
                 const endD = task.endDay ?? 5;
-                let lastComp = new Date(task.lastCompletedDate + 'T00:00:00');
-                let currentDeadline = calculateWeeklyDeadline(todayDate, startD, endD);
-                let prevDeadline = new Date(currentDeadline);
-                prevDeadline.setDate(prevDeadline.getDate() - 7);
-                return lastComp > prevDeadline && lastComp <= currentDeadline;
+                const span = (endD - startD + 7) % 7;
+                const todayDow = todayDate.getDay();
+                const offset = (todayDow - startD + 7) % 7;
+                const isInPeriod = offset <= span;
+
+                badgeHtml = `<span class="bg-purple-50 text-purple-600 text-[10px] px-1.5 py-0.5 rounded font-medium">주간 (${DAY_NAMES[startD]}~${DAY_NAMES[endD]})</span>`;
+
+                if (isInPeriod) {
+                    const cycleStart = addDays(todayDate, -offset);
+                    const cycleEnd = addDays(cycleStart, span);
+                    const prevCycleEnd = addDays(cycleEnd, -7);
+                    const prevCycleEndStr = formatDateLocal(prevCycleEnd);
+                    const cycleEndStr = formatDateLocal(cycleEnd);
+
+                    isDeadlineToday = (offset === span);
+                    isCompleted = Boolean(task.lastCompletedDate && task.lastCompletedDate > prevCycleEndStr && task.lastCompletedDate <= cycleEndStr);
+                    dueDateStr = isDeadlineToday ? `오늘 마감 (${cycleEndStr})` : `마감: ${cycleEndStr}`;
+
+                    if (!isCompleted && task.alarmTime) {
+                        shouldAlarmToday = task.alarmScope === 'deadline' ? isDeadlineToday : true;
+                    }
+                } else {
+                    const nextStart = addDays(todayDate, 7 - offset);
+                    const nextEnd = addDays(nextStart, span);
+                    const prevEnd = addDays(nextEnd, -7);
+                    const prevEndStr = formatDateLocal(prevEnd);
+
+                    // 다음 주기 시작 전 미리 완료 체크한 경우 반영
+                    isCompleted = Boolean(task.lastCompletedDate && task.lastCompletedDate > prevEndStr);
+                    isWaiting = !isCompleted;
+                    dueDateStr = `다음 기간: ${formatDateLocal(nextStart)} ~ ${formatDateLocal(nextEnd)}`;
+                    shouldAlarmToday = false;
+                }
             } else if (task.type === 'monthly') {
-                return todayStr.substring(0, 7) === task.lastCompletedDate.substring(0, 7);
+                const mDay = task.monthDay ?? 1;
+                const deadline = calculateMonthlyDeadline(todayDate, mDay);
+                const deadlineStr = formatDateLocal(deadline);
+
+                isCompleted = Boolean(task.lastCompletedDate && task.lastCompletedDate.substring(0, 7) === todayStr.substring(0, 7));
+                isDeadlineToday = todayStr === deadlineStr;
+                isDateOverdue = !isCompleted && todayStr > deadlineStr;
+
+                badgeHtml = `<span class="bg-amber-50 text-amber-700 text-[10px] px-1.5 py-0.5 rounded font-medium">월간 (매월 ${mDay}일)</span>`;
+                dueDateStr = isDeadlineToday ? `오늘 마감 (${deadlineStr})` : `마감: ${deadlineStr}`;
+
+                if (!isCompleted && task.alarmTime) {
+                    shouldAlarmToday = task.alarmScope === 'deadline' ? (isDeadlineToday || isDateOverdue) : true;
+                }
+            } else if (task.type === 'once') {
+                const targetDate = task.dueDate || todayStr;
+                isCompleted = Boolean(task.lastCompletedDate);
+                isDeadlineToday = targetDate === todayStr;
+                isDateOverdue = !isCompleted && todayStr > targetDate;
+                isWaiting = !isCompleted && todayStr < targetDate;
+
+                badgeHtml = `<span class="bg-teal-50 text-teal-700 text-[10px] px-1.5 py-0.5 rounded font-medium">단발성</span>`;
+                if (isDeadlineToday) {
+                    dueDateStr = `오늘 할 일`;
+                } else if (isWaiting) {
+                    dueDateStr = `예정: ${targetDate}`;
+                } else {
+                    dueDateStr = `마감: ${targetDate}`;
+                }
+
+                if (!isCompleted && task.alarmTime && !isWaiting) {
+                    shouldAlarmToday = true;
+                }
             }
-            return false;
+
+            if (shouldAlarmToday && task.alarmTime < currentTimeStr) {
+                isTimeOverdue = true;
+            }
+
+            const isOverdue = !isCompleted && (isDateOverdue || isTimeOverdue);
+            const hideInTodo = task.type === 'once' && isCompleted && task.lastCompletedDate < todayStr;
+
+            return {
+                isCompleted,
+                isWaiting,
+                isDateOverdue,
+                isTimeOverdue,
+                isOverdue,
+                isDeadlineToday,
+                shouldAlarmToday,
+                dueDateStr,
+                badgeHtml,
+                hideInTodo
+            };
+        }
+
+        // ==========================================
+        // 일자별 발송 완료 알림 캐시 (새로고침/절전 대응)
+        // ==========================================
+        function loadAlertedKeys(todayStr) {
+            try {
+                const raw = localStorage.getItem(ALERTED_STORAGE_KEY);
+                if (!raw) return new Set();
+                const parsed = JSON.parse(raw);
+                if (parsed.date === todayStr && Array.isArray(parsed.keys)) {
+                    return new Set(parsed.keys);
+                }
+            } catch {}
+            return new Set();
+        }
+
+        function saveAlertedKeys(todayStr, keySet) {
+            localStorage.setItem(ALERTED_STORAGE_KEY, JSON.stringify({
+                date: todayStr,
+                keys: Array.from(keySet)
+            }));
+        }
+
+        function clearAlertKeyForTask(taskId) {
+            const todayStr = getTodayStr();
+            const alerted = loadAlertedKeys(todayStr);
+            const prefix = `${taskId}_${todayStr}_`;
+            for (const key of Array.from(alerted)) {
+                if (key.startsWith(prefix)) alerted.delete(key);
+            }
+            saveAlertedKeys(todayStr, alerted);
         }
 
         // ==========================================
@@ -305,7 +568,7 @@
 
             const noti = new Notification(title, {
                 body: body,
-                requireInteraction: true // 사용자가 클릭하거나 닫기 전까지 윈도우 화면에 유지
+                requireInteraction: true
             });
 
             noti.onclick = () => {
@@ -337,11 +600,16 @@
         updateNotiButtonUI();
 
         // ==========================================
-        // 렌더링
+        // 렌더링 (진행률 + 탭 제목 + 목록)
         // ==========================================
         function render() {
-            const todayStr = getTodayStr();
             const todayDate = new Date();
+            const todayStr = formatDateLocal(todayDate);
+            const currentTimeStr = String(todayDate.getHours()).padStart(2, '0') + ':' + String(todayDate.getMinutes()).padStart(2, '0');
+
+            // 날짜 헤더 갱신
+            document.getElementById('today-date-label').textContent =
+                `${todayDate.getMonth() + 1}월 ${todayDate.getDate()}일 (${DAY_NAMES[todayDate.getDay()]})`;
 
             const container = document.getElementById('todo-list-container');
             const manageContainer = document.getElementById('manage-list-container');
@@ -349,146 +617,214 @@
             container.innerHTML = '';
             manageContainer.innerHTML = '';
 
-            const currentRealHourMin = String(todayDate.getHours()).padStart(2, '0') + ':' + String(todayDate.getMinutes()).padStart(2, '0');
+            let activeTotal = 0;
+            let activeCompleted = 0;
+            let waitingCount = 0;
+            let completedOnceCount = 0;
 
             tasks.forEach(task => {
-                const isCompletedToday = isTaskCompleted(task, todayDate, todayStr);
-                let dueDateStr = '';
-                let badgeHtml = '';
+                const state = evaluateTaskState(task, todayDate, todayStr, currentTimeStr);
 
-                if (task.type === 'daily') {
-                    badgeHtml = `<span class="bg-blue-50 text-blue-600 text-[10px] px-1.5 py-0.5 rounded font-medium">일간</span>`;
-                } else if (task.type === 'weekly') {
-                    const startD = task.startDay ?? 1;
-                    const endD = task.endDay ?? 5;
-                    badgeHtml = `<span class="bg-purple-50 text-purple-600 text-[10px] px-1.5 py-0.5 rounded font-medium">주간 (${['일','월','화','수','목','금','토'][startD]}~${['일','월','화','수','목','금','토'][endD]})</span>`;
-                    
-                    let deadline = calculateWeeklyDeadline(todayDate, startD, endD);
-                    dueDateStr = `마감: ${formatDateLocal(deadline)}`;
-                } else if (task.type === 'monthly') {
-                    const mDay = task.monthDay ?? 1;
-                    badgeHtml = `<span class="bg-amber-50 text-amber-700 text-[10px] px-1.5 py-0.5 rounded font-medium">월간 (매월 ${mDay}일)</span>`;
-                    
-                    let deadline = calculateMonthlyDeadline(todayDate, mDay);
-                    dueDateStr = `마감: ${formatDateLocal(deadline)}`;
+                if (task.type === 'once' && state.isCompleted) {
+                    completedOnceCount++;
                 }
 
-                let isOverdue = false;
-                if (!isCompletedToday && task.alarmTime) {
-                    if (task.alarmTime < currentRealHourMin) {
-                        isOverdue = true;
+                if (state.hideInTodo) return;
+
+                if (state.isWaiting) {
+                    waitingCount++;
+                } else {
+                    activeTotal++;
+                    if (state.isCompleted) activeCompleted++;
+                }
+
+                const alarmBadge = task.alarmTime
+                    ? `<span class="text-[10px] ${state.isTimeOverdue ? 'text-red-600 font-bold' : (state.isWaiting ? 'text-slate-400' : 'text-indigo-600')} ml-0.5"><i class="fa-regular fa-bell"></i> ${task.alarmTime}</span>`
+                    : '';
+
+                let cardStyle = 'border-slate-200 bg-white hover:border-indigo-200';
+                let statusPillClass = 'bg-amber-50 text-amber-600';
+                let statusText = '미완료';
+
+                if (state.isCompleted) {
+                    cardStyle = 'border-emerald-200 bg-emerald-50/35';
+                    statusPillClass = 'bg-emerald-100 text-emerald-700';
+                    statusText = '완료';
+                } else if (state.isOverdue) {
+                    cardStyle = 'border-red-300 bg-red-50/70 shadow-sm';
+                    statusPillClass = 'bg-red-200 text-red-800';
+                    statusText = state.isDateOverdue ? '마감 경과' : '시간 경과';
+                } else if (state.isWaiting) {
+                    cardStyle = 'border-slate-200 bg-slate-50/70 opacity-80';
+                    statusPillClass = 'bg-slate-200 text-slate-600';
+                    statusText = '대기 중';
+                }
+
+                let overdueTagHtml = '';
+                if (!state.isCompleted) {
+                    if (state.isDateOverdue) {
+                        overdueTagHtml = `<span class="text-[10px] text-red-600 font-bold bg-red-100 px-1.5 py-0.2 rounded"><i class="fa-solid fa-calendar-xmark mr-0.5"></i> 마감일 경과</span>`;
+                    } else if (state.isTimeOverdue) {
+                        overdueTagHtml = `<span class="text-[10px] text-red-600 font-bold bg-red-100 px-1.5 py-0.2 rounded"><i class="fa-solid fa-clock-rotate-left mr-0.5"></i> 알림 시간 경과</span>`;
+                    } else if (state.isDeadlineToday && (task.type === 'weekly' || task.type === 'monthly')) {
+                        overdueTagHtml = `<span class="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.2 rounded">오늘 마감</span>`;
                     }
                 }
 
-                let alarmBadge = task.alarmTime ? `<span class="text-[10px] ${isOverdue ? 'text-red-600 font-bold' : 'text-indigo-600'} ml-1"><i class="fa-regular fa-bell"></i> ${task.alarmTime}</span>` : '';
-
                 const card = document.createElement('div');
-                let cardStyle = 'border-slate-200 bg-white';
-                if (isCompletedToday) {
-                    cardStyle = 'border-emerald-200 bg-emerald-50/30';
-                } else if (isOverdue) {
-                    cardStyle = 'border-red-300 bg-red-50/65 shadow-sm animate-pulse';
-                }
-
-                card.className = `p-3 rounded-xl border transition flex items-center justify-between shadow-sm ${cardStyle}`;
+                card.className = `p-3 rounded-xl border transition flex items-center justify-between gap-2 shadow-sm ${cardStyle}`;
                 
+                // 왼쪽 영역 전체를 label로 감싸 클릭 영역 확대
                 card.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" data-id="${task.id}" ${isCompletedToday ? 'checked' : ''} 
-                            class="todo-checkbox w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer">
-                        <div>
+                    <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer select-none">
+                        <input type="checkbox" data-id="${escapeHtml(task.id)}" ${state.isCompleted ? 'checked' : ''} 
+                            class="todo-checkbox w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer shrink-0">
+                        <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs font-semibold ${isOverdue ? 'text-red-900 font-bold' : 'text-slate-800'} ${isCompletedToday ? 'line-through text-slate-400' : ''}">${task.name}</span>
-                                ${badgeHtml}
+                                <span class="text-xs font-semibold ${state.isOverdue ? 'text-red-900 font-bold' : 'text-slate-800'} ${state.isCompleted ? 'line-through text-slate-400' : ''}">${escapeHtml(task.name)}</span>
+                                ${state.badgeHtml}
                                 ${alarmBadge}
                             </div>
-                            <div class="flex items-center gap-2 mt-0.5">
-                                ${dueDateStr ? `<span class="text-[10px] text-slate-500">${dueDateStr}</span>` : ''}
-                                ${isOverdue ? `<span class="text-[10px] text-red-600 font-bold bg-red-100 px-1.5 py-0.2 rounded"><i class="fa-solid fa-clock-rotate-left mr-0.5"></i> 알림 시간 경과 (미완료)</span>` : ''}
-                            </div>
+                            ${(state.dueDateStr || overdueTagHtml) ? `
+                            <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                                ${state.dueDateStr ? `<span class="text-[10px] text-slate-500">${escapeHtml(state.dueDateStr)}</span>` : ''}
+                                ${overdueTagHtml}
+                            </div>` : ''}
                         </div>
-                    </div>
-                    <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${isCompletedToday ? 'bg-emerald-100 text-emerald-700' : (isOverdue ? 'bg-red-200 text-red-800' : 'bg-amber-50 text-amber-600')}">
-                        ${isCompletedToday ? '완료' : (isOverdue ? '시간 경과' : '미완료')}
+                    </label>
+                    <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${statusPillClass}">
+                        ${statusText}
                     </span>
                 `;
                 container.appendChild(card);
             });
+
+            if (container.children.length === 0) {
+                container.innerHTML = `<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-xs text-slate-400">표시할 할 일이 없습니다. 아래에서 추가해 보세요.</div>`;
+            }
+
+            // 상단 진행률 및 브라우저 탭 제목 업데이트
+            const remaining = Math.max(0, activeTotal - activeCompleted);
+            const percent = activeTotal > 0 ? Math.round((activeCompleted / activeTotal) * 100) : 100;
+
+            document.getElementById('progress-text').textContent = `${activeCompleted} / ${activeTotal} 완료`;
+            document.getElementById('progress-percent').textContent = `(${percent}%)`;
+
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = `${percent}%`;
+            progressBar.className = `h-full rounded-full transition-all duration-300 ${percent === 100 && activeTotal > 0 ? 'bg-emerald-500' : 'bg-indigo-600'}`;
+
+            const waitingBadge = document.getElementById('waiting-count-badge');
+            if (waitingCount > 0) {
+                waitingBadge.textContent = `대기 ${waitingCount}`;
+                waitingBadge.classList.remove('hidden');
+            } else {
+                waitingBadge.classList.add('hidden');
+            }
+
+            document.title = remaining > 0 ? `(${remaining}) 마케팅 투두 리스트` : '✓ 마케팅 투두 리스트';
+
+            // 관리 탭 렌더링
+            const cleanupBtn = document.getElementById('cleanup-once-btn');
+            if (completedOnceCount > 0) {
+                cleanupBtn.classList.remove('hidden');
+                cleanupBtn.textContent = `완료된 단발성 정리 (${completedOnceCount})`;
+            } else {
+                cleanupBtn.classList.add('hidden');
+            }
 
             tasks.forEach((task, index) => {
                 const manageRow = document.createElement('div');
                 manageRow.className = `py-2 flex items-center justify-between text-xs`;
                 
                 let typeText = '일간';
-                if (task.type === 'weekly') typeText = '주간';
-                else if (task.type === 'monthly') typeText = `월간(${task.monthDay || 1}일)`;
+                if (task.type === 'weekly') {
+                    const scopeLabel = task.alarmScope === 'deadline' ? '마감일알림' : '매일알림';
+                    typeText = `주간(${DAY_NAMES[task.startDay ?? 1]}~${DAY_NAMES[task.endDay ?? 5]}${task.alarmTime ? `/${scopeLabel}` : ''})`;
+                } else if (task.type === 'monthly') {
+                    const scopeLabel = task.alarmScope === 'deadline' ? '마감일알림' : '매일알림';
+                    typeText = `월간(${task.monthDay || 1}일${task.alarmTime ? `/${scopeLabel}` : ''})`;
+                } else if (task.type === 'once') {
+                    typeText = `단발성(${task.dueDate || todayStr}${task.lastCompletedDate ? '/완료' : ''})`;
+                }
 
                 manageRow.innerHTML = `
                     <div class="truncate pr-2">
-                        <span class="font-medium text-slate-800">${task.name}</span>
-                        <span class="ml-1.5 text-[10px] text-slate-500">${typeText} ${task.alarmTime ? `(알림: ${task.alarmTime})` : ''}</span>
+                        <span class="font-medium ${task.type === 'once' && task.lastCompletedDate ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(task.name)}</span>
+                        <span class="ml-1.5 text-[10px] text-slate-500">${escapeHtml(typeText)} ${task.alarmTime ? `(알림: ${task.alarmTime})` : ''}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button data-move-up="${task.id}" ${index === 0 ? 'disabled class="px-1.5 py-0.5 bg-slate-100 text-slate-300 rounded text-[10px] cursor-not-allowed"' : 'class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] transition"'}><i class="fa-solid fa-arrow-up"></i></button>
-                        <button data-move-down="${task.id}" ${index === tasks.length - 1 ? 'disabled class="px-1.5 py-0.5 bg-slate-100 text-slate-300 rounded text-[10px] cursor-not-allowed"' : 'class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] transition"'}><i class="fa-solid fa-arrow-down"></i></button>
-                        <button data-edit-id="${task.id}" class="edit-task-btn px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded text-[10px] transition ml-1">설정</button>
-                        <button data-del-id="${task.id}" class="delete-task-btn px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded text-[10px] transition">삭제</button>
+                        <button data-move-up="${escapeHtml(task.id)}" ${index === 0 ? 'disabled class="px-1.5 py-0.5 bg-slate-100 text-slate-300 rounded text-[10px] cursor-not-allowed"' : 'class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] transition"'}><i class="fa-solid fa-arrow-up"></i></button>
+                        <button data-move-down="${escapeHtml(task.id)}" ${index === tasks.length - 1 ? 'disabled class="px-1.5 py-0.5 bg-slate-100 text-slate-300 rounded text-[10px] cursor-not-allowed"' : 'class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] transition"'}><i class="fa-solid fa-arrow-down"></i></button>
+                        <button data-edit-id="${escapeHtml(task.id)}" class="edit-task-btn px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded text-[10px] transition ml-1">설정</button>
+                        <button data-del-id="${escapeHtml(task.id)}" class="delete-task-btn px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded text-[10px] transition">삭제</button>
                     </div>
                 `;
                 manageContainer.appendChild(manageRow);
             });
 
-            localStorage.setItem('marketing_tasks', JSON.stringify(tasks));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
         }
 
         // ==========================================
-        // 주기적 알림 체크 (페이지 팝업 + 윈도우 알림)
+        // 백그라운드/절전 누락 방지 알림 체크
         // ==========================================
-        const alertedKeys = new Set();
         let lastCheckedMinute = '';
 
-        setInterval(() => {
+        function checkAlarms(forceRender = false) {
             const now = new Date();
             const currentHour = String(now.getHours()).padStart(2, '0');
             const currentMin = String(now.getMinutes()).padStart(2, '0');
             const currentTimeStr = `${currentHour}:${currentMin}`;
-            const todayStr = getTodayStr();
+            const todayStr = formatDateLocal(now);
 
-            // 분이 바뀔 때마다 화면 상태('시간 경과' 등) 자동 갱신
-            if (lastCheckedMinute !== currentTimeStr) {
+            if (forceRender || lastCheckedMinute !== currentTimeStr) {
                 lastCheckedMinute = currentTimeStr;
                 render();
             }
 
+            const alertedKeys = loadAlertedKeys(todayStr);
             const dueTasks = [];
+            let alertedChanged = false;
 
             tasks.forEach(task => {
-                if (task.alarmTime && task.alarmTime === currentTimeStr) {
+                const state = evaluateTaskState(task, now, todayStr, currentTimeStr);
+                if (!state.shouldAlarmToday || !task.alarmTime) return;
+
+                // '<=' 비교로 백그라운드 지연이나 절전 복귀 후에도 누락 없이 감지
+                if (task.alarmTime <= currentTimeStr) {
                     const alertKey = `${task.id}_${todayStr}_${task.alarmTime}`;
                     if (alertedKeys.has(alertKey)) return;
 
-                    if (!isTaskCompleted(task, now, todayStr)) {
-                        alertedKeys.add(alertKey);
-                        dueTasks.push(task);
+                    alertedKeys.add(alertKey);
+                    alertedChanged = true;
+                    dueTasks.push(task);
 
-                        // 윈도우 시스템 알림 발송
-                        sendWindowsNotification(
-                            `[할 일 알림] ${task.name}`,
-                            `설정 시간(${task.alarmTime})이 되었습니다. 아직 완료하지 않은 업무입니다!`
-                        );
-                    }
+                    sendWindowsNotification(
+                        `[할 일 알림] ${task.name}`,
+                        `설정 시간(${task.alarmTime})이 지났습니다. 아직 완료하지 않은 업무입니다!`
+                    );
                 }
             });
 
-            // 기존 화면 내 붉은색 팝업 표시 (같은 시간에 여러 개면 함께 표시)
+            if (alertedChanged) {
+                saveAlertedKeys(todayStr, alertedKeys);
+            }
+
             if (dueTasks.length > 0) {
-                const namesHtml = dueTasks.map(t => `<strong>[${t.name}]</strong>`).join('<br>');
+                const namesHtml = dueTasks.map(t => `<strong>[${escapeHtml(t.name)}]</strong> (${t.alarmTime})`).join('<br>');
                 document.getElementById('alert-popup-text').innerHTML = `${namesHtml}<br>아직 완료하지 않은 업무입니다!`;
                 const alertModal = document.getElementById('alert-popup-modal');
                 alertModal.classList.remove('hidden');
                 alertModal.classList.add('flex');
             }
-        }, 10000);
+        }
+
+        setInterval(() => checkAlarms(false), 10000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) checkAlarms(true);
+        });
+        window.addEventListener('focus', () => checkAlarms(true));
 
         document.getElementById('close-alert-popup').addEventListener('click', () => {
             const alertModal = document.getElementById('alert-popup-modal');
@@ -496,6 +832,9 @@
             alertModal.classList.remove('flex');
         });
 
+        // ==========================================
+        // 탭 전환 및 폼 옵션 토글
+        // ==========================================
         document.getElementById('tab-todo').addEventListener('click', () => {
             document.getElementById('tab-todo').className = "flex-1 py-2 font-semibold text-center border-b-2 border-indigo-600 text-indigo-600 transition text-xs";
             document.getElementById('tab-manage').className = "flex-1 py-2 font-semibold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition text-xs";
@@ -510,19 +849,66 @@
             document.getElementById('view-todo').classList.add('hidden');
         });
 
-        document.getElementById('new-task-type').addEventListener('change', (e) => {
-            const weeklyBox = document.getElementById('weekly-config-box');
-            const monthlyBox = document.getElementById('monthly-config-box');
+        function toggleTypeConfigBoxes(prefix, type) {
+            const weeklyBox = document.getElementById(`${prefix === 'new' ? 'weekly' : 'edit-weekly'}-config-box`) || document.getElementById(`${prefix}-weekly-box`);
+            const monthlyBox = document.getElementById(`${prefix === 'new' ? 'monthly' : 'edit-monthly'}-config-box`) || document.getElementById(`${prefix}-monthly-box`);
+            const onceBox = document.getElementById(`${prefix === 'new' ? 'once' : 'edit-once'}-config-box`) || document.getElementById(`${prefix}-once-box`);
+            const scopeBox = document.getElementById(`${prefix}-alarm-scope-box`);
+
             weeklyBox.classList.add('hidden');
             monthlyBox.classList.add('hidden');
+            onceBox.classList.add('hidden');
+            scopeBox.classList.add('hidden');
 
-            if (e.target.value === 'weekly') {
+            if (type === 'weekly') {
                 weeklyBox.classList.remove('hidden');
-            } else if (e.target.value === 'monthly') {
+                scopeBox.classList.remove('hidden');
+            } else if (type === 'monthly') {
                 monthlyBox.classList.remove('hidden');
+                scopeBox.classList.remove('hidden');
+            } else if (type === 'once') {
+                onceBox.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('new-task-type').addEventListener('change', (e) => {
+            toggleTypeConfigBoxes('new', e.target.value);
+            if (e.target.value === 'once' && !document.getElementById('new-once-date').value) {
+                document.getElementById('new-once-date').value = getTodayStr();
             }
         });
 
+        document.getElementById('edit-task-type').addEventListener('change', (e) => {
+            toggleTypeConfigBoxes('edit', e.target.value);
+            if (e.target.value === 'once' && !document.getElementById('edit-once-date').value) {
+                document.getElementById('edit-once-date').value = getTodayStr();
+            }
+        });
+
+        // 단발성(오늘만 할 일) 빠른 추가
+        document.getElementById('quick-once-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('quick-once-name');
+            const alarmInput = document.getElementById('quick-once-alarm');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            tasks.push(normalizeTask({
+                id: Date.now().toString(),
+                name,
+                type: 'once',
+                dueDate: getTodayStr(),
+                alarmTime: alarmInput.value,
+                lastCompletedDate: null
+            }));
+
+            nameInput.value = '';
+            alarmInput.value = '';
+            render();
+            checkAlarms(false);
+        });
+
+        // 새 업무 추가 폼
         document.getElementById('add-task-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const nameInput = document.getElementById('new-task-name');
@@ -530,109 +916,204 @@
             const startDayInput = document.getElementById('new-start-day');
             const endDayInput = document.getElementById('new-end-day');
             const monthDayInput = document.getElementById('new-month-day');
+            const onceDateInput = document.getElementById('new-once-date');
+            const alarmScopeInput = document.getElementById('new-alarm-scope');
             const alarmInput = document.getElementById('new-task-alarm');
 
             const name = nameInput.value.trim();
             if (!name) return;
 
-            const newTask = {
+            const type = typeInput.value;
+            const newTask = normalizeTask({
                 id: Date.now().toString(),
-                name: name,
-                type: typeInput.value,
-                startDay: typeInput.value === 'weekly' ? parseInt(startDayInput.value) : null,
-                endDay: typeInput.value === 'weekly' ? parseInt(endDayInput.value) : null,
-                monthDay: typeInput.value === 'monthly' ? parseInt(monthDayInput.value) : null,
+                name,
+                type,
+                startDay: type === 'weekly' ? parseInt(startDayInput.value, 10) : null,
+                endDay: type === 'weekly' ? parseInt(endDayInput.value, 10) : null,
+                monthDay: type === 'monthly' ? parseInt(monthDayInput.value, 10) : null,
+                dueDate: type === 'once' ? (onceDateInput.value || getTodayStr()) : null,
+                alarmScope: (type === 'weekly' || type === 'monthly') ? alarmScopeInput.value : 'period',
                 alarmTime: alarmInput.value,
                 lastCompletedDate: null
-            };
+            });
 
             tasks.push(newTask);
             nameInput.value = '';
             alarmInput.value = '';
             typeInput.value = 'daily';
-            document.getElementById('weekly-config-box').classList.add('hidden');
-            document.getElementById('monthly-config-box').classList.add('hidden');
+            toggleTypeConfigBoxes('new', 'daily');
             
             document.getElementById('tab-todo').click();
             render();
+            checkAlarms(false);
         });
 
+        // 완료된 단발성 항목 일괄 정리
+        document.getElementById('cleanup-once-btn').addEventListener('click', () => {
+            if (confirm('완료된 단발성 업무를 목록에서 모두 정리할까요?')) {
+                tasks = tasks.filter(t => !(t.type === 'once' && t.lastCompletedDate));
+                render();
+            }
+        });
+
+        // ==========================================
+        // 설정 복사 / 붙여넣기 즉시 적용
+        // ==========================================
+        function showSyncStatus(message, isSuccess) {
+            const el = document.getElementById('sync-status-msg');
+            el.textContent = message;
+            el.className = `text-[11px] font-semibold text-center py-1.5 px-2 rounded-lg ${isSuccess ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}`;
+            el.classList.remove('hidden');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+
+        document.getElementById('copy-settings-btn').addEventListener('click', async () => {
+            const payload = JSON.stringify({ v: 2, tasks });
+            let copied = false;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(payload);
+                    copied = true;
+                } catch {}
+            }
+
+            if (!copied) {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = payload;
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                try {
+                    copied = document.execCommand('copy');
+                } catch {}
+                document.body.removeChild(tempArea);
+            }
+
+            if (copied) {
+                showSyncStatus(`복사 완료! (${tasks.length}개 항목) 다른 브라우저에 붙여넣고 적용하세요.`, true);
+            } else {
+                document.getElementById('import-settings-input').value = payload;
+                document.getElementById('import-settings-input').select();
+                showSyncStatus('자동 복사가 차단되어 아래 입력칸에 출력했습니다. Ctrl+C로 복사해 주세요.', false);
+            }
+        });
+
+        document.getElementById('apply-settings-btn').addEventListener('click', () => {
+            const inputEl = document.getElementById('import-settings-input');
+            const rawText = inputEl.value.trim();
+
+            if (!rawText) {
+                showSyncStatus('붙여넣은 설정 텍스트가 없습니다.', false);
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(rawText);
+                const incomingList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.tasks) ? parsed.tasks : null);
+
+                if (!incomingList) {
+                    showSyncStatus('올바른 설정 형식이 아닙니다. 복사한 텍스트 전체를 붙여넣어 주세요.', false);
+                    return;
+                }
+
+                const normalized = incomingList
+                    .filter(item => item && typeof item === 'object' && String(item.name || '').trim().length > 0)
+                    .map((item, idx) => normalizeTask(item, idx));
+
+                if (normalized.length === 0 && incomingList.length > 0) {
+                    showSyncStatus('유효한 업무 항목이 없어 적용을 취소했습니다.', false);
+                    return;
+                }
+
+                tasks = normalized;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+                localStorage.removeItem(ALERTED_STORAGE_KEY);
+                inputEl.value = '';
+
+                render();
+                showSyncStatus(`적용 완료! (${tasks.length}개 업무가 바로 반영되었습니다)`, true);
+            } catch {
+                showSyncStatus('설정 텍스트가 손상되었거나 형식이 맞지 않습니다. 기존 목록은 유지됩니다.', false);
+            }
+        });
+
+        // ==========================================
+        // 목록 클릭 이벤트 (체크 / 순서 / 삭제 / 수정)
+        // ==========================================
         document.addEventListener('click', (e) => {
             if (e.target.classList.contains('todo-checkbox')) {
                 const id = e.target.getAttribute('data-id');
                 const todayStr = getTodayStr();
                 const task = tasks.find(t => t.id === id);
                 if (task) {
-                    if (e.target.checked) {
-                        task.lastCompletedDate = todayStr;
-                    } else {
-                        task.lastCompletedDate = null;
-                    }
+                    task.lastCompletedDate = e.target.checked ? todayStr : null;
                     render();
                 }
+                return;
             }
 
             const moveUpBtn = e.target.closest('[data-move-up]');
-            if (moveUpBtn) {
+            if (moveUpBtn && !moveUpBtn.disabled) {
                 const id = moveUpBtn.getAttribute('data-move-up');
                 const index = tasks.findIndex(t => t.id === id);
                 if (index > 0) {
-                    const temp = tasks[index];
-                    tasks[index] = tasks[index - 1];
-                    tasks[index - 1] = temp;
+                    [tasks[index - 1], tasks[index]] = [tasks[index], tasks[index - 1]];
                     render();
                 }
+                return;
             }
 
             const moveDownBtn = e.target.closest('[data-move-down]');
-            if (moveDownBtn) {
+            if (moveDownBtn && !moveDownBtn.disabled) {
                 const id = moveDownBtn.getAttribute('data-move-down');
                 const index = tasks.findIndex(t => t.id === id);
                 if (index < tasks.length - 1 && index !== -1) {
-                    const temp = tasks[index];
-                    tasks[index] = tasks[index + 1];
-                    tasks[index + 1] = temp;
+                    [tasks[index], tasks[index + 1]] = [tasks[index + 1], tasks[index]];
                     render();
                 }
+                return;
             }
 
-            if (e.target.classList.contains('delete-task-btn') || e.target.closest('.delete-task-btn')) {
-                const btn = e.target.classList.contains('delete-task-btn') ? e.target : e.target.closest('.delete-task-btn');
-                const id = btn.getAttribute('data-del-id');
+            const delBtn = e.target.closest('.delete-task-btn');
+            if (delBtn) {
+                const id = delBtn.getAttribute('data-del-id');
                 if (confirm('정말 이 업무를 삭제하시겠습니까?')) {
                     tasks = tasks.filter(t => t.id !== id);
+                    clearAlertKeyForTask(id);
                     render();
                 }
+                return;
             }
 
-            if (e.target.classList.contains('edit-task-btn') || e.target.closest('.edit-task-btn')) {
-                const btn = e.target.classList.contains('edit-task-btn') ? e.target : e.target.closest('.edit-task-btn');
-                const id = btn.getAttribute('data-edit-id');
+            const editBtn = e.target.closest('.edit-task-btn');
+            if (editBtn) {
+                const id = editBtn.getAttribute('data-edit-id');
                 const task = tasks.find(t => t.id === id);
                 if (task) {
                     document.getElementById('edit-modal-id').value = task.id;
                     document.getElementById('edit-modal-title').innerText = task.name;
                     document.getElementById('edit-task-name').value = task.name;
+                    document.getElementById('edit-task-type').value = task.type;
                     document.getElementById('edit-alarm-time').value = task.alarmTime || '';
+                    document.getElementById('edit-start-day').value = task.startDay ?? 1;
+                    document.getElementById('edit-end-day').value = task.endDay ?? 5;
+                    document.getElementById('edit-month-day').value = task.monthDay ?? 1;
+                    document.getElementById('edit-once-date').value = task.dueDate || getTodayStr();
+                    document.getElementById('edit-alarm-scope').value = task.alarmScope || 'deadline';
 
-                    const weeklyBox = document.getElementById('edit-weekly-box');
-                    const monthlyBox = document.getElementById('edit-monthly-box');
-                    weeklyBox.classList.add('hidden');
-                    monthlyBox.classList.add('hidden');
-
-                    if (task.type === 'weekly') {
-                        weeklyBox.classList.remove('hidden');
-                        document.getElementById('edit-start-day').value = task.startDay ?? 1;
-                        document.getElementById('edit-end-day').value = task.endDay ?? 5;
-                    } else if (task.type === 'monthly') {
-                        monthlyBox.classList.remove('hidden');
-                        document.getElementById('edit-month-day').value = task.monthDay ?? 1;
-                    }
+                    toggleTypeConfigBoxes('edit', task.type);
 
                     document.getElementById('edit-modal').classList.remove('hidden');
                     document.getElementById('edit-modal').classList.add('flex');
                 }
             }
+        });
+
+        document.getElementById('clear-edit-alarm').addEventListener('click', () => {
+            document.getElementById('edit-alarm-time').value = '';
         });
 
         document.getElementById('close-edit-modal').addEventListener('click', () => {
@@ -643,25 +1124,38 @@
         document.getElementById('save-edit-modal').addEventListener('click', () => {
             const id = document.getElementById('edit-modal-id').value;
             const newName = document.getElementById('edit-task-name').value.trim();
-            const task = tasks.find(t => t.id === id);
+            const newType = document.getElementById('edit-task-type').value;
+            const newAlarmTime = document.getElementById('edit-alarm-time').value;
+            const taskIndex = tasks.findIndex(t => t.id === id);
             
-            if (task && newName) {
-                task.name = newName;
-                task.alarmTime = document.getElementById('edit-alarm-time').value;
-                
-                if (task.type === 'weekly') {
-                    task.startDay = parseInt(document.getElementById('edit-start-day').value);
-                    task.endDay = parseInt(document.getElementById('edit-end-day').value);
-                } else if (task.type === 'monthly') {
-                    task.monthDay = parseInt(document.getElementById('edit-month-day').value);
+            if (taskIndex !== -1 && newName) {
+                const prev = tasks[taskIndex];
+                const updated = normalizeTask({
+                    ...prev,
+                    name: newName,
+                    type: newType,
+                    startDay: newType === 'weekly' ? parseInt(document.getElementById('edit-start-day').value, 10) : null,
+                    endDay: newType === 'weekly' ? parseInt(document.getElementById('edit-end-day').value, 10) : null,
+                    monthDay: newType === 'monthly' ? parseInt(document.getElementById('edit-month-day').value, 10) : null,
+                    dueDate: newType === 'once' ? (document.getElementById('edit-once-date').value || getTodayStr()) : null,
+                    alarmScope: (newType === 'weekly' || newType === 'monthly') ? document.getElementById('edit-alarm-scope').value : 'period',
+                    alarmTime: newAlarmTime
+                });
+
+                if (prev.alarmTime !== updated.alarmTime || prev.type !== updated.type) {
+                    clearAlertKeyForTask(id);
                 }
+
+                tasks[taskIndex] = updated;
                 render();
+                checkAlarms(false);
             }
             document.getElementById('edit-modal').classList.add('hidden');
             document.getElementById('edit-modal').classList.remove('flex');
         });
 
-        render();
+        // 초기 렌더링 및 즉시 알림 상태 점검
+        checkAlarms(true);
     </script>
 </body>
 </html>
